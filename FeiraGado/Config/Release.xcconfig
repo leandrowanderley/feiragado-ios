@@ -1,0 +1,2 @@
+// O dominio real da API entra no M6 (VPS).
+API_URL = https:/$()/api.invalid/api/v1
