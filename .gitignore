@@ -7,3 +7,4 @@ xcuserdata/
 .env.*
 !.env.example
 .DS_Store
+FeiraGado/Config/Info.plist
