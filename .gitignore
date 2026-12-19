@@ -1,0 +1,9 @@
+*.xcodeproj
+DerivedData/
+xcuserdata/
+.build/
+*.xcconfig.local
+.env
+.env.*
+!.env.example
+.DS_Store
