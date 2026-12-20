@@ -57,6 +57,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         APIURL: $(API_URL)
+        NSCameraUsageDescription: A câmera serve para fotografar a capa da feira.
         Configuracao: $(CONFIGURATION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

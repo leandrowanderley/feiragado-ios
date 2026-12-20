@@ -16,9 +16,13 @@ final class TelaModelo {
     private let nome: String
     private let api: any APIProtocol
     private let cache: CacheDeTelas
+    private let feiraId: String?
 
-    init(nome: String, api: any APIProtocol, cache: CacheDeTelas = .padrao) {
+    private var chave: String { feiraId.map { "\(nome)_\($0)" } ?? nome }
+
+    init(nome: String, feiraId: String? = nil, api: any APIProtocol, cache: CacheDeTelas = .padrao) {
         self.nome = nome
+        self.feiraId = feiraId
         self.api = api
         self.cache = cache
     }
@@ -26,11 +30,11 @@ final class TelaModelo {
     func carregar() async {
         if case .conteudo = estado {} else { estado = .carregando }
         do {
-            switch try await api.obterTela(path: .init(tela: nome)) {
+            switch try await api.obterTela(path: .init(tela: nome), query: .init(feiraId: feiraId)) {
             case .ok(let resposta):
                 let dados = try JSONEncoder().encode(try resposta.body.json)
                 mostrar(try Tela.decodificar(dados))
-                cache.guardar(dados, tela: nome)
+                cache.guardar(dados, tela: chave)
             case .badRequest(let resposta):
                 estado = .erro(try resposta.body.json.erro.mensagem)
             case .notFound(let resposta):
@@ -45,7 +49,7 @@ final class TelaModelo {
     }
 
     private func usarCache() {
-        if let dados = cache.ler(tela: nome), let tela = try? Tela.decodificar(dados) {
+        if let dados = cache.ler(tela: chave), let tela = try? Tela.decodificar(dados) {
             mostrar(tela)
         } else {
             estado = .erro(Self.mensagemSemConexao)

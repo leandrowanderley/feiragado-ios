@@ -5,6 +5,7 @@ struct AbasView: View {
     let sessao: SessaoModelo
 
     @State private var selecionada = Aba.inicio
+    @State private var feira: String?
 
     var body: some View {
         TabView(selection: $selecionada) {
@@ -25,10 +26,15 @@ struct AbasView: View {
         switch aba {
         case .inicio:
             // Trocar de conta recarrega a tela, que muda conforme a sessão.
-            TelaView(nome: "home", api: api) { selecionada = $0 }
+            TelaView(nome: "home", api: api, abrirAba: { selecionada = $0 }, abrirFeira: { feira = $0 })
                 .id(sessao.usuario?.id)
+                .navigationDestination(item: $feira) { id in
+                    TelaView(nome: "feira", feiraId: id, api: api, abrirAba: { selecionada = $0 })
+                        .navigationTitle("Feira")
+                        .navigationBarTitleDisplayMode(.inline)
+                }
         case .conta:
-            ContaView(sessao: sessao)
+            ContaView(sessao: sessao, api: api)
         case .buscar, .anunciar, .contatos:
             AvisoAbaView(aba: aba, logado: sessao.usuario != nil)
         }

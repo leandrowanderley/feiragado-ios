@@ -2,8 +2,10 @@ import SwiftUI
 
 struct ContaView: View {
     let sessao: SessaoModelo
+    let api: any APIProtocol
 
     @State private var criandoConta = false
+    @State private var souDono = false
 
     var body: some View {
         Group {
@@ -11,9 +13,9 @@ struct ContaView: View {
             case .carregando:
                 EstadoCarregando()
             case .visitante:
-                EntrarView(sessao: sessao) { criandoConta = true }
+                EntrarView(sessao: sessao, souDono: { souDono = true }) { criandoConta = true }
             case .logado(let usuario):
-                PerfilView(sessao: sessao, usuario: usuario)
+                PerfilView(sessao: sessao, api: api, usuario: usuario)
             case .erro(let mensagem):
                 EstadoErro(mensagem: mensagem) {
                     Task { await sessao.restaurar() }
@@ -25,11 +27,15 @@ struct ContaView: View {
             CriarContaView(sessao: sessao)
         }
         .onChange(of: sessao.usuario?.id) { criandoConta = false }
+        .sheet(isPresented: $souDono) {
+            DonoFluxoView(sessao: sessao, api: api)
+        }
     }
 }
 
 private struct PerfilView: View {
     let sessao: SessaoModelo
+    let api: any APIProtocol
     let usuario: Usuario
 
     @State private var confirmando = false
@@ -51,6 +57,8 @@ private struct PerfilView: View {
                         .foregroundStyle(Cor.textoSecundario)
                 }
                 .accessibilityElement(children: .combine)
+
+                AcoesDeFeira(sessao: sessao, api: api, usuario: usuario)
 
                 if let erro {
                     MensagemDeErro(texto: erro)
@@ -110,6 +118,7 @@ struct MensagemDeErro: View {
 
 #Preview {
     NavigationStack {
-        ContaView(sessao: SessaoModelo(api: ClienteAPI.novo(), cookies: .doSistema(url: Ambiente.atual.urlAPI)))
+        let api = ClienteAPI.novo()
+        ContaView(sessao: SessaoModelo(api: api, cookies: .doSistema(url: Ambiente.atual.urlAPI)), api: api)
     }
 }

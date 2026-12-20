@@ -87,6 +87,23 @@ final class SessaoModelo {
         }
     }
 
+    func resgatarCodigo(_ codigo: String) async -> String? {
+        await mensagemDe {
+            switch try await api.resgatarCodigoDono(body: .json(.init(codigo: codigo))) {
+            case .ok(let resposta): abrir(try resposta.body.json)
+            case .badRequest(let resposta): return try resposta.body.json.erro.mensagem
+            case .unauthorized(let resposta):
+                let mensagem = try resposta.body.json.erro.mensagem
+                encerrar()
+                return mensagem
+            case .notFound(let resposta): return try resposta.body.json.erro.mensagem
+            case .tooManyRequests(let resposta): return try resposta.body.json.erro.mensagem
+            case .undocumented: return Self.mensagemInesperada
+            }
+            return nil
+        }
+    }
+
     /// Sai do aparelho mesmo sem rede.
     func sair() async {
         _ = try? await api.sair()
