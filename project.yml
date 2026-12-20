@@ -98,16 +98,31 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: true
 
+  FeiraGadoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: FeiraGadoUITests
+        excludes:
+          - Capturas
+    dependencies:
+      - target: FeiraGado
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        TEST_TARGET_NAME: FeiraGado
+
 schemes:
   FeiraGado-Mock:
     build:
       targets:
         FeiraGado: all
         FeiraGadoTests: [test]
+        FeiraGadoUITests: [test]
     run: { config: Mock }
     test:
       config: Mock
-      targets: [FeiraGadoTests]
+      targets: [FeiraGadoTests, FeiraGadoUITests]
     analyze: { config: Mock }
     profile: { config: Release }
     archive: { config: Release }
@@ -116,10 +131,11 @@ schemes:
       targets:
         FeiraGado: all
         FeiraGadoTests: [test]
+        FeiraGadoUITests: [test]
     run: { config: Back }
     test:
       config: Back
-      targets: [FeiraGadoTests]
+      targets: [FeiraGadoTests, FeiraGadoUITests]
     analyze: { config: Back }
     profile: { config: Release }
     archive: { config: Release }
