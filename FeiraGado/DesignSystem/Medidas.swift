@@ -16,6 +16,8 @@ enum Raio {
 enum Medida {
     static let toqueMinimo: CGFloat = 44
     static let itemFaixa: CGFloat = 88
+    static let cartaoFeira: CGFloat = 260
+    static let proporcaoCapa: CGFloat = 16 / 9
     static let borda: CGFloat = 1
     static let bordaDestacada: CGFloat = 2
 }

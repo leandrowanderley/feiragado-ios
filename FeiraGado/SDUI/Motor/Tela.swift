@@ -47,6 +47,8 @@ struct Secao: Decodable, Equatable, Identifiable, Sendable {
         case "aviso": conteudo = .aviso(try c.decode(DadosAviso.self, forKey: .dados))
         case "bloco_texto": conteudo = .blocoTexto(try c.decode(DadosTexto.self, forKey: .dados))
         case "vazio": conteudo = .vazio(try c.decode(DadosVazio.self, forKey: .dados))
+        case "prateleira_feiras": conteudo = .prateleiraFeiras(try c.decode(DadosPrateleiraFeiras.self, forKey: .dados))
+        case "cabecalho_feira": conteudo = .cabecalhoFeira(try c.decode(DadosCabecalhoFeira.self, forKey: .dados))
         default:
             throw DecodingError.dataCorruptedError(forKey: .tipo, in: c, debugDescription: "componente desconhecido")
         }
@@ -60,6 +62,8 @@ enum Conteudo: Equatable, Sendable {
     case aviso(DadosAviso)
     case blocoTexto(DadosTexto)
     case vazio(DadosVazio)
+    case prateleiraFeiras(DadosPrateleiraFeiras)
+    case cabecalhoFeira(DadosCabecalhoFeira)
 }
 
 struct DadosBuscaTopo: Decodable, Equatable, Sendable {
@@ -107,4 +111,50 @@ struct DadosAviso: Decodable, Equatable, Sendable {
     enum Estilo: String, Decodable, Sendable {
         case info, alerta
     }
+}
+
+struct DadosPrateleiraFeiras: Decodable, Equatable, Sendable {
+    let titulo: String
+    let itens: [ItemFeira]
+}
+
+struct ItemFeira: Decodable, Equatable, Identifiable, Sendable {
+    let feiraId: String
+    let nome: String
+    let cidade: String
+    let uf: String
+    let capaUrl: String?
+    let proximaData: String?
+    let acao: Acao?
+
+    var id: String { feiraId }
+
+    private enum Chave: String, CodingKey { case feiraId, nome, cidade, uf, capaUrl, proximaData, acao }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: Chave.self)
+        feiraId = try c.decode(String.self, forKey: .feiraId)
+        nome = try c.decode(String.self, forKey: .nome)
+        cidade = try c.decode(String.self, forKey: .cidade)
+        uf = try c.decode(String.self, forKey: .uf)
+        capaUrl = try c.decodeIfPresent(String.self, forKey: .capaUrl)
+        proximaData = try c.decodeIfPresent(String.self, forKey: .proximaData)
+        acao = try c.decodeIfPresent(Tolerante<Acao>.self, forKey: .acao)?.valor
+    }
+}
+
+struct DadosCabecalhoFeira: Decodable, Equatable, Sendable {
+    let feiraId: String
+    let nome: String
+    let cidade: String
+    let uf: String
+    let endereco: String
+    let horario: String
+    let capaUrl: String?
+    let proximasDatas: [DataFeira]
+}
+
+struct DataFeira: Decodable, Equatable, Sendable {
+    let data: String
+    let cancelada: Bool
 }
