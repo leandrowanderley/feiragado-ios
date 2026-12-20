@@ -2,6 +2,7 @@ import SwiftUI
 
 struct EntrarView: View {
     let sessao: SessaoModelo
+    var souDono: (() -> Void)?
     let criarConta: () -> Void
 
     @State private var email = ""
@@ -42,6 +43,14 @@ struct EntrarView: View {
 
                 Button("Criar conta", action: criarConta)
                     .buttonStyle(.secundario)
+
+                if let souDono {
+                    Button("Sou dono de feira", action: souDono)
+                        .font(Fonte.botao)
+                        .foregroundStyle(Cor.destaque)
+                        .frame(maxWidth: .infinity, minHeight: Medida.toqueMinimo)
+                        .contentShape(.rect)
+                }
             }
             .padding(Espaco.grande)
         }
