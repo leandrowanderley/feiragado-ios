@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AbasView: View {
     let api: any APIProtocol
+    let sessao: SessaoModelo
 
     @State private var selecionada = Aba.inicio
 
@@ -21,22 +22,30 @@ struct AbasView: View {
 
     @ViewBuilder
     private func conteudo(_ aba: Aba) -> some View {
-        if aba == .inicio {
+        switch aba {
+        case .inicio:
+            // Trocar de conta recarrega a tela, que muda conforme a sessão.
             TelaView(nome: "home", api: api) { selecionada = $0 }
-        } else {
-            AvisoAbaView(aba: aba)
+                .id(sessao.usuario?.id)
+        case .conta:
+            ContaView(sessao: sessao)
+        case .buscar, .anunciar, .contatos:
+            AvisoAbaView(aba: aba, logado: sessao.usuario != nil)
         }
     }
 }
 
 struct AvisoAbaView: View {
     let aba: Aba
+    let logado: Bool
 
     var body: some View {
-        EstadoVazio(titulo: aba.avisoVazio.titulo, descricao: aba.avisoVazio.descricao, icone: aba.icone)
+        let aviso = aba.avisoVazio(logado: logado)
+        EstadoVazio(titulo: aviso.titulo, descricao: aviso.descricao, icone: aba.icone)
     }
 }
 
 #Preview {
-    AbasView(api: ClienteAPI.novo())
+    let api = ClienteAPI.novo()
+    AbasView(api: api, sessao: SessaoModelo(api: api, cookies: .doSistema(url: Ambiente.atual.urlAPI)))
 }
