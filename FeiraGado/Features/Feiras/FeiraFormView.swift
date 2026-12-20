@@ -41,6 +41,11 @@ struct FeiraFormView: View {
         }
     }
 
+    /// Mudar o dia exige a permissão de datas (nil é o cadastro, feito pelo dono). O valor atual segue no envio.
+    nonisolated static func mostraDiaFixo(podeDatas: Bool?) -> Bool {
+        podeDatas ?? true
+    }
+
     private func formularioView(_ cidades: [Cidade]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Espaco.grande) {
@@ -57,9 +62,11 @@ struct FeiraFormView: View {
                 }
 
                 titulo("Opcionais")
-                escolha("Dia fixo da semana", selecao: $formulario.diaSemana) {
-                    Text("Só pelo calendário").tag(Int?.none)
-                    ForEach(1...7, id: \.self) { Text(Self.dias[$0 - 1]).tag(Int?.some($0)) }
+                if Self.mostraDiaFixo(podeDatas: feira?.value1.permissoes.datas) {
+                    escolha("Dia fixo da semana", selecao: $formulario.diaSemana) {
+                        Text("Só pelo calendário").tag(Int?.none)
+                        ForEach(1...7, id: \.self) { Text(Self.dias[$0 - 1]).tag(Int?.some($0)) }
+                    }
                 }
                 ponto
                 longo("Descrição", $formulario.descricao)

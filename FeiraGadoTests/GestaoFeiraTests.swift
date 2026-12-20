@@ -37,6 +37,19 @@ struct GestaoFeiraTests {
         #expect(formulario.dados?.descricao == nil)
     }
 
+    @Test func diaFixoSoApareceComPermissaoDeDatas() {
+        #expect(FeiraFormView.mostraDiaFixo(podeDatas: nil))
+        #expect(FeiraFormView.mostraDiaFixo(podeDatas: true))
+        #expect(!FeiraFormView.mostraDiaFixo(podeDatas: false))
+        var formulario = FeiraFormulario()
+        formulario.nome = "Feira fictícia"
+        formulario.endereco = "Rua de exemplo"
+        formulario.horario = "06:30"
+        formulario.cidadeId = 2704302
+        formulario.diaSemana = 3
+        #expect(formulario.dados?.diaSemana == 3)
+    }
+
     @Test func horaEDataNoFusoDaFeira() throws {
         let momento = try #require(FusoFeira.momento("23:30"))
         #expect(FusoFeira.hora(momento) == "23:30")
