@@ -13,7 +13,9 @@ struct VistaDaSecao: View {
             VStack(spacing: Espaco.pequeno) {
                 ForEach(dados.itens) { botao($0.nome, $0.acao) }
             }
-        case .dicaSeguranca(let dados), .blocoTexto(let dados), .vazio(let dados):
+        case .dicaSeguranca(let dados), .blocoTexto(let dados):
+            cartao(dados.titulo, dados.texto)
+        case .vazio(let dados):
             cartao(dados.titulo, dados.texto)
         case .aviso(let dados):
             cartao(dados.titulo, dados.texto)
@@ -27,12 +29,14 @@ struct VistaDaSecao: View {
         .buttonStyle(.secundario)
     }
 
-    private func cartao(_ titulo: String?, _ texto: String) -> some View {
+    private func cartao(_ titulo: String?, _ texto: String?) -> some View {
         Cartao {
             if let titulo {
                 Text(titulo).font(Fonte.secao)
             }
-            Text(texto).font(Fonte.corpo)
+            if let texto {
+                Text(texto).font(Fonte.corpo)
+            }
             if let acao = secao.acao {
                 Button("Abrir") { executar(acao) }
                     .buttonStyle(.secundario)

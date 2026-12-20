@@ -98,4 +98,17 @@ struct MotorSDUITests {
                 == .abrirURL(URL(string: "https://wa.me/5511900000000?text=Ol%C3%A1")!)
         )
     }
+
+    @Test func vazioSemTextoEValido() throws {
+        let json = #"{"id":"v","tipo":"vazio","dados":{"titulo":"Nada por aqui"}}"#
+        let secao = try JSONDecoder().decode(Secao.self, from: Data(json.utf8))
+        #expect(secao.conteudo == .vazio(DadosVazio(titulo: "Nada por aqui", texto: nil)))
+    }
+
+    @Test func maisNaMensagemDoWhatsAppEPreservado() {
+        #expect(
+            Acao.abrirWhatsApp(loteId: "l1", numero: "5511900000000", mensagem: "2+2").efeito
+                == .abrirURL(URL(string: "https://wa.me/5511900000000?text=2%2B2")!)
+        )
+    }
 }

@@ -46,7 +46,7 @@ struct Secao: Decodable, Equatable, Identifiable, Sendable {
         case "dica_seguranca": conteudo = .dicaSeguranca(try c.decode(DadosTexto.self, forKey: .dados))
         case "aviso": conteudo = .aviso(try c.decode(DadosAviso.self, forKey: .dados))
         case "bloco_texto": conteudo = .blocoTexto(try c.decode(DadosTexto.self, forKey: .dados))
-        case "vazio": conteudo = .vazio(try c.decode(DadosTexto.self, forKey: .dados))
+        case "vazio": conteudo = .vazio(try c.decode(DadosVazio.self, forKey: .dados))
         default:
             throw DecodingError.dataCorruptedError(forKey: .tipo, in: c, debugDescription: "componente desconhecido")
         }
@@ -59,7 +59,7 @@ enum Conteudo: Equatable, Sendable {
     case dicaSeguranca(DadosTexto)
     case aviso(DadosAviso)
     case blocoTexto(DadosTexto)
-    case vazio(DadosTexto)
+    case vazio(DadosVazio)
 }
 
 struct DadosBuscaTopo: Decodable, Equatable, Sendable {
@@ -92,6 +92,11 @@ struct ItemTipoAnimal: Decodable, Equatable, Identifiable, Sendable {
 struct DadosTexto: Decodable, Equatable, Sendable {
     let titulo: String?
     let texto: String
+}
+
+struct DadosVazio: Decodable, Equatable, Sendable {
+    let titulo: String
+    let texto: String?
 }
 
 struct DadosAviso: Decodable, Equatable, Sendable {

@@ -73,6 +73,7 @@ enum Acao: Decodable, Equatable, Sendable {
             url.host = "wa.me"
             url.path = "/\(numero)"
             url.queryItems = mensagem.map { [URLQueryItem(name: "text", value: $0)] }
+            url.percentEncodedQuery = url.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
             return url.url.map(Efeito.abrirURL) ?? .nenhum
         case .abrirTela, .abrirFeira, .abrirLote, .tenhoInteresse, .favoritar, .desfavoritar:
             return .nenhum
