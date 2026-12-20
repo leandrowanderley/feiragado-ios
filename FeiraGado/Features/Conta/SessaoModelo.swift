@@ -21,7 +21,11 @@ final class SessaoModelo {
 
     static let mensagemInesperada = "O servidor não respondeu como esperado. Tente de novo."
 
+    static let mensagemContaNaoExcluida = "Sua sessão expirou e a conta não foi excluída. Entre de novo para excluir."
+
     private(set) var estado = Estado.carregando
+    /// Aviso que sobrevive à troca de tela, para quando a pessoa volta a visitante sem ter pedido.
+    private(set) var aviso: String?
     private let api: any APIProtocol
     private let cache: CacheDeTelas
     private let cookies: CookiesDeSessao
@@ -92,7 +96,10 @@ final class SessaoModelo {
     func excluirConta() async -> String? {
         await mensagemDe {
             switch try await api.excluirConta() {
-            case .noContent, .unauthorized: encerrar()
+            case .noContent: encerrar()
+            case .unauthorized:
+                encerrar()
+                aviso = Self.mensagemContaNaoExcluida
             case .undocumented: return Self.mensagemInesperada
             }
             return nil
@@ -109,6 +116,7 @@ final class SessaoModelo {
 
     private func abrir(_ usuario: Usuario) {
         cache.apagar()
+        aviso = nil
         estado = .logado(usuario)
     }
 

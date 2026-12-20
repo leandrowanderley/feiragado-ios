@@ -93,4 +93,24 @@ struct SessaoModeloTests {
         #expect(await modelo(0).excluirConta() == TelaModelo.mensagemSemConexao)
         #expect(cache.ler(tela: "home") != nil)
     }
+
+    @Test func excluirComSessaoVencidaAvisaQueAContaContinua() async {
+        let sessao = modelo(401, #"{"erro":{"codigo":"nao_autenticado","mensagem":"Entre de novo."}}"#)
+        #expect(await sessao.excluirConta() == nil)
+        #expect(sessao.estado == .visitante)
+        #expect(sessao.aviso == SessaoModelo.mensagemContaNaoExcluida)
+    }
+
+    @Test func criarContaEntraNaConta() async {
+        let sessao = modelo(201, usuario())
+        #expect(await sessao.criarConta(nome: "Pessoa Fictícia", email: "pessoa@exemplo.invalid", senha: "senha-ficticia") == nil)
+        #expect(sessao.usuario?.nome == "Pessoa Fictícia")
+    }
+
+    @Test func criarContaComEmailRepetidoMostraAMensagemDaAPI() async {
+        let sessao = modelo(409, #"{"erro":{"codigo":"email_em_uso","mensagem":"Este e-mail já tem conta."}}"#)
+        let erro = await sessao.criarConta(nome: "Pessoa Fictícia", email: "pessoa@exemplo.invalid", senha: "senha-ficticia")
+        #expect(erro == "Este e-mail já tem conta.")
+        #expect(sessao.usuario == nil)
+    }
 }

@@ -12,6 +12,10 @@ struct EntrarView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Espaco.grande) {
+                if let aviso = sessao.aviso {
+                    MensagemDeErro(texto: aviso)
+                }
+
                 Text("Entre para anunciar lotes e falar com outros pecuaristas.")
                     .font(Fonte.corpo)
                     .foregroundStyle(Cor.textoSecundario)
