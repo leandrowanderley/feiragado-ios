@@ -38,6 +38,9 @@ struct ComponentesFeiraTests {
         let base = try #require(URL(string: "http://localhost:8080/api/v1"))
         #expect(CapaFeira.url("/api/v1/fotos/capas/a.jpg", base: base)?.absoluteString == "http://localhost:8080/api/v1/fotos/capas/a.jpg")
         #expect(CapaFeira.url(nil, base: base) == nil)
+        #expect(CapaFeira.url("https://evil.example/a.jpg", base: base) == nil)
+        #expect(CapaFeira.url("//evil.example/a.jpg", base: base) == nil)
+        #expect(CapaFeira.url("/\\evil.example/a.jpg", base: base)?.host() != "evil.example")
     }
 
     @Test func dataNaoMudaComOFuso() {

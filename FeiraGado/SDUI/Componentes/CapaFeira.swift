@@ -23,7 +23,12 @@ struct CapaFeira: View {
     }
 
     nonisolated static func url(_ caminho: String?, base: URL) -> URL? {
-        caminho.flatMap { URL(string: $0, relativeTo: base)?.absoluteURL }
+        // Só caminho do próprio servidor: URL completa ou "//host" levaria a imagem a outro lugar.
+        guard let caminho, caminho.hasPrefix("/"), !caminho.hasPrefix("//"),
+              let url = URL(string: caminho, relativeTo: base)?.absoluteURL,
+              url.scheme == base.scheme, url.host() == base.host(), url.port == base.port
+        else { return nil }
+        return url
     }
 }
 
