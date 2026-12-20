@@ -19,6 +19,10 @@ struct VistaDaSecao: View {
             BlocoTextoView(dados: dados, acao: secao.acao, executar: executar)
         case .vazio(let dados):
             VazioView(dados: dados, acao: secao.acao, executar: executar)
+        case .prateleiraFeiras(let dados):
+            PrateleiraFeirasView(dados: dados, acao: secao.acao, executar: executar)
+        case .cabecalhoFeira(let dados):
+            CabecalhoFeiraView(dados: dados, acao: secao.acao, executar: executar)
         }
     }
 }
