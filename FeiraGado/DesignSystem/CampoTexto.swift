@@ -20,6 +20,7 @@ struct CampoTexto: View {
                 .font(Fonte.corpo)
                 .focused($focado)
                 .accessibilityLabel(rotulo)
+                .accessibilityHint(erro ?? "")
                 .padding(.horizontal, Espaco.medio)
                 .padding(.vertical, Espaco.medio)
                 .frame(minHeight: Medida.toqueMinimo)
@@ -38,6 +39,7 @@ struct CampoTexto: View {
                 Label(erro, systemImage: "exclamationmark.circle.fill")
                     .font(Fonte.legenda)
                     .foregroundStyle(Cor.erro)
+                    .accessibilityHidden(true)
             }
         }
         .onChange(of: erro) { _, novo in
