@@ -10,7 +10,7 @@ enum Cor {
     static let fundo = Color(uiColor: .systemGroupedBackground)
     static let superficie = Color(uiColor: .secondarySystemGroupedBackground)
     static let texto = Color(uiColor: .label)
-    static let textoSecundario = Color(uiColor: .secondaryLabel)
+    static let textoSecundario = dinamica(claro: 0x5C5C61, escuro: 0xAEAEB2)
     static let desabilitado = Color(uiColor: .tertiarySystemFill)
 
     private static func dinamica(claro: UInt32, escuro: UInt32) -> Color {

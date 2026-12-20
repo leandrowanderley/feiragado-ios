@@ -19,8 +19,7 @@ struct CampoTexto: View {
             entrada
                 .font(Fonte.corpo)
                 .focused($focado)
-                .accessibilityLabel(rotulo)
-                .accessibilityHint(erro ?? "")
+                .accessibilityLabel(rotuloAcessivel)
                 .padding(.horizontal, Espaco.medio)
                 .padding(.vertical, Espaco.medio)
                 .frame(minHeight: Medida.toqueMinimo)
@@ -39,9 +38,18 @@ struct CampoTexto: View {
                 Label(erro, systemImage: "exclamationmark.circle.fill")
                     .font(Fonte.legenda)
                     .foregroundStyle(Cor.erro)
-                    .accessibilityLabel("Erro em \(rotulo): \(erro)")
+                    .accessibilityHidden(true)
             }
         }
+        .onChange(of: erro) { _, novo in
+            guard let novo else { return }
+            AccessibilityNotification.Announcement("Erro em \(rotulo): \(novo)").post()
+        }
+    }
+
+    private var rotuloAcessivel: String {
+        guard let erro else { return rotulo }
+        return "\(rotulo), erro: \(erro)"
     }
 
     @ViewBuilder

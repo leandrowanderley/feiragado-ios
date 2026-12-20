@@ -21,11 +21,14 @@ struct EstadoVazio: View {
     var icone = "tray"
 
     var body: some View {
-        ScrollView {
-            ContentUnavailableView(titulo, systemImage: icone, description: Text(descricao))
-                .containerRelativeFrame(.vertical) { altura, _ in altura }
+        RolagemCentralizada {
+            ContentUnavailableView {
+                Label(titulo, systemImage: icone)
+            } description: {
+                Text(descricao)
+                    .foregroundStyle(Cor.textoSecundario)
+            }
         }
-        .scrollBounceBehavior(.basedOnSize)
     }
 }
 
@@ -36,19 +39,32 @@ struct EstadoErro: View {
     let tentarNovamente: () -> Void
 
     var body: some View {
-        ScrollView {
+        RolagemCentralizada {
             ContentUnavailableView {
                 Label(titulo, systemImage: icone)
             } description: {
                 Text(mensagem)
+                    .foregroundStyle(Cor.textoSecundario)
             } actions: {
                 Button("Tentar de novo", action: tentarNovamente)
                     .buttonStyle(.primario)
                     .padding(.horizontal, Espaco.enorme)
             }
-            .containerRelativeFrame(.vertical) { altura, _ in altura }
         }
-        .scrollBounceBehavior(.basedOnSize)
+    }
+}
+
+private struct RolagemCentralizada<Conteudo: View>: View {
+    @ViewBuilder let conteudo: Conteudo
+
+    var body: some View {
+        GeometryReader { area in
+            ScrollView {
+                conteudo
+                    .frame(maxWidth: .infinity, minHeight: area.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
     }
 }
 
