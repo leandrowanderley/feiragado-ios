@@ -3,22 +3,26 @@ import SwiftUI
 struct AbasView: View {
     let api: any APIProtocol
 
+    @State private var selecionada = Aba.inicio
+
     var body: some View {
-        TabView {
+        TabView(selection: $selecionada) {
             ForEach(Aba.allCases) { aba in
                 NavigationStack {
                     conteudo(aba)
                         .navigationTitle(aba.titulo)
                 }
                 .tabItem { Label(aba.titulo, systemImage: aba.icone) }
+                .tag(aba)
             }
         }
+        .tint(Cor.destaque)
     }
 
     @ViewBuilder
     private func conteudo(_ aba: Aba) -> some View {
         if aba == .inicio {
-            InicioView(api: api)
+            TelaView(nome: "home", api: api) { selecionada = $0 }
         } else {
             AvisoAbaView(aba: aba)
         }
@@ -29,14 +33,7 @@ struct AvisoAbaView: View {
     let aba: Aba
 
     var body: some View {
-        ScrollView {
-            ContentUnavailableView(
-                aba.avisoVazio.titulo,
-                systemImage: aba.icone,
-                description: Text(aba.avisoVazio.descricao)
-            )
-            .containerRelativeFrame(.vertical)
-        }
+        EstadoVazio(titulo: aba.avisoVazio.titulo, descricao: aba.avisoVazio.descricao, icone: aba.icone)
     }
 }
 

@@ -20,16 +20,16 @@ configFiles:
 packages:
   OpenAPIGenerator:
     url: https://github.com/apple/swift-openapi-generator
-    from: 1.14.4
+    exactVersion: 1.14.4
   OpenAPIRuntime:
     url: https://github.com/apple/swift-openapi-runtime
-    from: 1.13.4
+    exactVersion: 1.13.4
   OpenAPIURLSession:
     url: https://github.com/apple/swift-openapi-urlsession
-    from: 1.4.0
+    exactVersion: 1.4.0
   HTTPTypes:
     url: https://github.com/apple/swift-http-types
-    from: 1.9.0
+    exactVersion: 1.9.0
 
 settings:
   base:
@@ -49,6 +49,7 @@ targets:
         excludes:
           - Config/*.xcconfig
           - Config/Info.plist
+          - Recursos/sdui
     info:
       path: FeiraGado/Config/Info.plist
       properties:
@@ -56,6 +57,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         APIURL: $(API_URL)
+        Configuracao: $(CONFIGURATION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSAppTransportSecurity:
@@ -71,6 +73,10 @@ targets:
         product: OpenAPIURLSession
       - package: HTTPTypes
         product: HTTPTypes
+    postBuildScripts:
+      - name: Tirar o contrato do app
+        script: rm -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"/openapi*.yaml
+        basedOnDependencyAnalysis: false
     buildToolPlugins:
       - plugin: OpenAPIGenerator
         package: OpenAPIGenerator
@@ -78,7 +84,10 @@ targets:
   FeiraGadoTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [FeiraGadoTests]
+    sources:
+      - FeiraGadoTests
+      - path: FeiraGado/Recursos/sdui/exemplos/home.json
+        buildPhase: resources
     dependencies:
       - target: FeiraGado
       - package: OpenAPIRuntime

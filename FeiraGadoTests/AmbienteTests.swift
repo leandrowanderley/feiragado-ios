@@ -12,7 +12,8 @@ struct AmbienteTests {
     }
 
     @Test func oAppTrazOEnderecoDoEsquema() {
-        #expect([3001, 8080].contains(Ambiente.atual.urlAPI.port))
+        let configuracao = Bundle.main.object(forInfoDictionaryKey: "Configuracao") as? String
+        #expect(Ambiente.atual.urlAPI.port == ["Mock": 3001, "Back": 8080][configuracao ?? ""])
         #expect(Ambiente.atual.urlAPI.path() == "/api/v1")
     }
 

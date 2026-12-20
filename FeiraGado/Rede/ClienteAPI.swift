@@ -7,7 +7,8 @@ enum ClienteAPI {
             serverURL: ambiente.urlAPI,
             transport: URLSessionTransport(),
             middlewares: [
-                CabecalhosDeVersao(versaoApp: ambiente.versaoApp, versaoEsquema: Ambiente.versaoEsquema)
+                CabecalhosDeVersao(versaoApp: ambiente.versaoApp, versaoEsquema: Ambiente.versaoEsquema),
+                LimpezaDeSessao(cache: .padrao)
             ]
         )
     }
