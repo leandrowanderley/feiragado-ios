@@ -5,9 +5,18 @@ struct TelaView: View {
     @Environment(\.openURL) private var abrirURL
     private let abrirAba: (Aba) -> Void
 
-    init(nome: String, api: any APIProtocol, abrirAba: @escaping (Aba) -> Void) {
-        _modelo = State(initialValue: TelaModelo(nome: nome, api: api))
+    private let abrirFeira: (String) -> Void
+
+    init(
+        nome: String,
+        feiraId: String? = nil,
+        api: any APIProtocol,
+        abrirAba: @escaping (Aba) -> Void,
+        abrirFeira: @escaping (String) -> Void = { _ in }
+    ) {
+        _modelo = State(initialValue: TelaModelo(nome: nome, feiraId: feiraId, api: api))
         self.abrirAba = abrirAba
+        self.abrirFeira = abrirFeira
     }
 
     var body: some View {
@@ -28,7 +37,12 @@ struct TelaView: View {
                 }
                 .refreshable { await modelo.carregar() }
             case .erro(let mensagem):
-                EstadoErro(titulo: "Sem conexão", mensagem: mensagem, icone: "wifi.slash") {
+                let semRede = mensagem == TelaModelo.mensagemSemConexao
+                EstadoErro(
+                    titulo: semRede ? "Sem conexão" : "Algo deu errado",
+                    mensagem: mensagem,
+                    icone: semRede ? "wifi.slash" : "exclamationmark.triangle"
+                ) {
                     Task { await modelo.carregar() }
                 }
             }
@@ -42,6 +56,7 @@ struct TelaView: View {
         case .recarregar: Task { await modelo.carregar() }
         case .abrirAba(let aba): abrirAba(aba)
         case .abrirURL(let url): abrirURL(url)
+        case .abrirFeira(let id): abrirFeira(id)
         case .nenhum: break
         }
     }
