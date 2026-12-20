@@ -14,3 +14,6 @@ App de iPhone do Feira Gado em SwiftUI (iOS 17 ou mais novo), com telas de conte
 `xcodebuild -project FeiraGado.xcodeproj -scheme FeiraGado-Mock -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -skipPackagePluginValidation build test`
 
 iPhone série Pro e iPhone SE, modo escuro e texto grande.
+
+## Testes de interface
+Exigem o mock ou o back no ar e o preenchimento automático de senhas desligado no simulador (Ajustes, Geral, Preenchimento Automático).
