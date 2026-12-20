@@ -7,6 +7,7 @@ final class FluxoM1UITests: XCTestCase {
     private let email = "qa.ficticio.\(UUID().uuidString.prefix(8).lowercased())@exemplo.test"
     private let senha = "senha-ficticia-123"
     private let nome = "Pessoa Ficticia"
+    private var contaCriada = false
 
     override func setUp() async throws {
         continueAfterFailure = false
@@ -15,6 +16,23 @@ final class FluxoM1UITests: XCTestCase {
 
     override func tearDown() async throws {
         XCUIDevice.shared.appearance = .light
+        if contaCriada { excluirContaQueSobrou() }
+    }
+
+    /// Se o teste parar no meio, a conta fictícia não pode ficar no servidor.
+    private func excluirContaQueSobrou() {
+        continueAfterFailure = true
+        abrir()
+        app.tabBars.buttons["Conta"].tap()
+        if app.buttons["Entrar"].waitForExistence(timeout: 5) {
+            preencher(app.textFields["E-mail"], email)
+            preencherSenha(app.secureTextFields["Senha"], senha)
+            dispensarSalvarSenha()
+        }
+        guard app.buttons["Excluir conta"].waitForExistence(timeout: 15) else { return }
+        tocar(app.buttons["Excluir conta"])
+        app.alerts["Excluir sua conta?"].buttons["Excluir conta"].tap()
+        XCTAssertTrue(app.buttons["Entrar"].waitForExistence(timeout: 15), "sobrou a conta \(email)")
     }
 
     func testCadastroLoginHomeSairExcluir() {
@@ -31,6 +49,7 @@ final class FluxoM1UITests: XCTestCase {
         capturarNosDoisModos("3-criar-conta")
         preencher(app.textFields["Nome"], nome)
         preencher(app.textFields["E-mail"], email)
+        contaCriada = true
         preencherSenha(app.secureTextFields.firstMatch, senha)
         dispensarSalvarSenha()
 
@@ -72,6 +91,7 @@ final class FluxoM1UITests: XCTestCase {
         tocar(app.buttons["Excluir conta"])
         alerta.buttons["Excluir conta"].tap()
         XCTAssertTrue(app.buttons["Entrar"].waitForExistence(timeout: 15), "conta não foi excluída")
+        contaCriada = false
 
         preencher(app.textFields["E-mail"], email)
         preencherSenha(app.secureTextFields["Senha"], senha)
